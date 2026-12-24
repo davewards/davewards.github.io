@@ -28,6 +28,14 @@ Changes Made
   - Added Team membership editing for both present and not-present players.
   - Updated court player swaps to account for team membership when suggesting replacements.
 
+- Registered Team List
+  - Added a persistent team registry stored locally in the browser.
+  - Added a Manage Teams modal for creating and removing team names.
+  - Team names are suggested through team input datalists.
+  - Players use a modal with checkboxes to select registered teams.
+  - CSV-imported teams are automatically added to the registry.
+  - Removing a registered team also removes it from affected player assignments.
+
 - Player Status Accuracy
   - Fixed attending-player status updates across multiple courts.
   - Players assigned to any court are displayed as Playing.
@@ -87,3 +95,36 @@ Changes Made
   - Removed duplicate score counters.
   - Added report visibility controls.
   - Added validation and browser testing for the new flows.
+
+- Match Schedule Preview
+  - Added a preview modal that shows proposed partnerships before a round starts.
+  - Supports random, graded, and teams preview modes.
+  - Allows users to confirm and start the previewed match.
+
+- Undo Last Round
+  - Added an Undo Last Round control.
+  - Restores player and session state, court assignments, headings, visibility, and entered scores.
+  - Restores match history and game counters for the previous round.
+
+- Grade Recalibration Suggestions
+  - Reviews players with at least three match results.
+  - Suggests moving strong-performing players one grade stronger.
+  - Suggests moving weak-performing players one grade weaker.
+  - Grade changes require user confirmation through Apply controls.
+
+- Configurable Matchmaker Settings
+  - Added adjustable repeat-partner avoidance, grade balance, game balance, and team priority weights.
+  - Settings persist locally in the browser.
+  - Added a reset-to-defaults option.
+
+- Matchmaker Explanation
+  - Added a Why This Match view showing the active weighting factors.
+  - Reports recorded partner appearances and balancing priorities.
+
+- Session Protection and Storage
+  - Added browser close/refresh warnings for active sessions.
+  - Compacts session match history to 250 recent matches and reduces to 50 if storage quota is exceeded.
+  - Added Reset Application Data to remove all players, teams, matches, settings, and local session storage.
+
+- Responsive Layout
+  - Added mobile-specific court, score, table, and dropdown sizing.
