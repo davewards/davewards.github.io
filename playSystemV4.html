@@ -7,8 +7,6 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <link rel="icon" type="image/x-icon" sizes="180x180" href="./favicon.ico">
     <title>Badminton Play Schedule</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-4bw+/aepP/YC94hEpVNVgiZdgIC5+VKNBQNGCHeKRQN+PtmoHDEXuppvnDJzQIu9" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm" crossorigin="anonymous"></script>
     <style>
       * {
             font-family: 'Helvetica';
@@ -30,8 +28,28 @@
       }
       .courtRow {
         width: 100%;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 10px 8px;
         border-bottom: 1px solid lightgrey;
         background-color: lightgrey;
+        text-align: center;
+      }
+      hr {
+        display: block;
+        width: 100%;
+        height: 1px;
+        flex: 0 0 100%;
+        box-sizing: border-box;
+        margin: 8px 0;
+        border: 0;
+        border-top: 1px solid #d3d3d3;
+        background: none;
+      }
+      h2 {
+        width: 100%;
+        box-sizing: border-box;
+        margin: 16px 0;
         text-align: center;
       }
       .playerBlock {
@@ -194,6 +212,263 @@
         font-weight: 700;
         line-height: 1;
         cursor: help;
+      }
+      .settingInfo:hover::after,
+      .settingInfo:focus::after {
+        content: attr(data-tooltip);
+        position: fixed;
+        z-index: 4000;
+        max-width: 360px;
+        width: max-content;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        padding: 10px 12px;
+        border-radius: 6px;
+        background: #212529;
+        color: white;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.35;
+        white-space: normal;
+      }
+      .container {
+        width: 100%;
+        max-width: 1320px;
+        margin-left: auto;
+        margin-right: auto;
+        box-sizing: border-box;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      [class*="col-"] {
+        box-sizing: border-box;
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+      .col-sm-12 {
+        width: 100%;
+      }
+      .col-sm-6 {
+        width: 50%;
+      }
+      .col-md-2,
+      .col-md-3,
+      .col-md-4 {
+        width: 100%;
+      }
+      @media (min-width: 768px) {
+        .col-md-2 { width: 16.666667%; }
+        .col-md-3 { width: 25%; }
+        .col-md-4 { width: 33.333333%; }
+      }
+      .text-center { text-align: center; }
+      .text-left { text-align: left; }
+      .text-muted { color: #6c757d; }
+      .float-left { float: left; }
+      .float-right { float: right; }
+      .d-block { display: block; }
+      .d-flex { display: flex; }
+      .align-items-center { align-items: center; }
+      .align-items-start { align-items: flex-start; }
+      .justify-content-between { justify-content: space-between; }
+      .mt-1 { margin-top: 4px; }
+      .mt-2 { margin-top: 8px; }
+      .mt-3 { margin-top: 16px; }
+      .mb-0 { margin-bottom: 0; }
+      .mb-1 { margin-bottom: 4px; }
+      .mb-2 { margin-bottom: 8px; }
+      .mb-3 { margin-bottom: 16px; }
+      .p-2 { padding: 8px; }
+      .p-3 { padding: 16px; }
+      .px-2 { padding-left: 8px; padding-right: 8px; }
+      .py-1 { padding-top: 4px; padding-bottom: 4px; }
+      .border { border: 1px solid #dee2e6; }
+      .rounded { border-radius: 6px; }
+      .form-control,
+      .form-select,
+      .form-range {
+        box-sizing: border-box;
+      }
+      .form-control,
+      .form-select {
+        display: block;
+        width: 100%;
+        min-height: 38px;
+        padding: 6px 10px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        background: white;
+        font-size: 16px;
+      }
+      .form-select-sm,
+      .form-control-sm {
+        min-height: 32px;
+        padding: 4px 8px;
+        font-size: 14px;
+      }
+      .form-range {
+        display: block;
+        width: 100%;
+        margin: 8px 0 16px;
+      }
+      .form-check {
+        display: block;
+        margin-bottom: 8px;
+      }
+      .form-check-input {
+        margin-right: 6px;
+      }
+      .form-check-label {
+        font-weight: 400;
+      }
+      .input-group {
+        display: flex;
+        align-items: stretch;
+      }
+      .input-group .form-control {
+        flex: 1 1 auto;
+        width: auto;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+      .input-group .btn {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+      }
+      .btn {
+        display: inline-block;
+        min-height: 38px;
+        padding: 6px 12px;
+        border: 1px solid #878787;
+        border-radius: 4px;
+        background: #f8f9fa;
+        color: #212529;
+        font-size: 16px;
+        line-height: 1.25;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .btn-sm {
+        min-height: 30px;
+        padding: 4px 8px;
+        font-size: 14px;
+      }
+      .btn-primary {
+        border-color: #0d6efd !important;
+        background: #0d6efd;
+        color: white;
+      }
+      .btn-outline-primary {
+        border-color: #0d6efd !important;
+        background: white;
+        color: #0d6efd;
+      }
+      .btn-outline-secondary {
+        border-color: #6c757d !important;
+        background: white;
+        color: #495057;
+      }
+      .btn-outline-danger {
+        border-color: #dc3545 !important;
+        background: white;
+        color: #dc3545;
+      }
+      .btn-close {
+        width: 32px;
+        height: 32px;
+        min-height: 32px;
+        padding: 0;
+        border: 0 !important;
+        background:
+          linear-gradient(45deg, transparent 44%, #000 45%, #000 55%, transparent 56%),
+          linear-gradient(-45deg, transparent 44%, #000 45%, #000 55%, transparent 56%);
+        color: transparent;
+        opacity: 0.7;
+      }
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .table th,
+      .table td {
+        padding: 8px;
+        border-top: 1px solid #dee2e6;
+      }
+      .table th {
+        border-top: 0;
+        text-align: inherit;
+      }
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 3000;
+        inset: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: 24px 12px;
+        background: rgba(0, 0, 0, 0.5);
+      }
+      .modal.show {
+        display: block;
+      }
+      .modal-dialog {
+        width: 100%;
+        max-width: 500px;
+        margin: 0 auto;
+      }
+      .modal-lg {
+        max-width: 800px;
+      }
+      .modal-dialog-centered {
+        min-height: calc(100vh - 48px);
+        display: flex;
+        align-items: center;
+      }
+      .modal-dialog-scrollable .modal-content {
+        max-height: calc(100vh - 48px);
+      }
+      .modal-dialog-scrollable .modal-body {
+        overflow-y: auto;
+      }
+      .modal-content {
+        width: 100%;
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        border-radius: 8px;
+        background: white;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+      }
+      .modal-header,
+      .modal-footer {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+      }
+      .modal-header {
+        justify-content: space-between;
+        border-bottom: 1px solid #dee2e6;
+      }
+      .modal-footer {
+        justify-content: flex-end;
+        gap: 8px;
+        border-top: 1px solid #dee2e6;
+      }
+      .modal-body {
+        padding: 16px;
+      }
+      .modal-title {
+        margin: 0;
+        font-size: 20px;
+      }
+      body.modal-open {
+        overflow: hidden;
       }
       @media (max-width: 768px) {
         body {
@@ -378,7 +653,7 @@
                     <button id="startTimer" onclick="startTimer()" style="background-color: #61ad7180; width: 100%;">Start Timer</button>
                 </div>
                 <div class=" col-sm-6 col-md-2 mt-3 mb-3 float-right">
-                    <button id="resetSession" type="button" data-bs-toggle="modal" data-bs-target="#resetSessionModal" style="background-color: #ea9b7b80; width: 100%;">Reset Session</button>
+                    <button id="resetSession" type="button" onclick="openModalById('resetSessionModal')" style="background-color: #ea9b7b80; width: 100%;">Reset Session</button>
                 </div>
             </div>
             <div class="row align-items-start">
@@ -404,7 +679,7 @@
                         <option value="graded">Graded</option>
                         <option value="teams">Teams</option>
                     </select>
-                    <button type="button" class="btn btn-sm btn-outline-secondary mt-2" onclick="renderRegisteredTeams()" data-bs-toggle="modal" data-bs-target="#teamRegistryModal">Manage Teams</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary mt-2" onclick="renderRegisteredTeams(); openModalById('teamRegistryModal')">Manage Teams</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary mt-1" onclick="openModalById('matchmakerSettingsModal')">Matchmaker Settings</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary mt-1" onclick="showGradeSuggestions(); openModalById('gradeSuggestionsModal')">Grade Suggestions</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary mt-1" onclick="showMatchmakerExplanation(); openModalById('matchmakerExplanationModal')">Why This Match?</button>
@@ -543,7 +818,7 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="teamRegistryModalLabel">Manage Teams</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" onclick="closeModalById('teamRegistryModal')" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <label for="newRegisteredTeam">Add team</label>
@@ -561,7 +836,7 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="playerTeamsModalLabel">Player Teams</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" onclick="closeModalById('playerTeamsModal')" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <div id="playerTeamOptions"></div>
@@ -569,7 +844,7 @@
                         <input type="text" class="form-control" id="additionalPlayerTeam" list="teamSuggestions" placeholder="Type a team name">
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="closeModalById('playerTeamsModal')">Cancel</button>
                         <button type="button" class="btn btn-primary" onclick="savePlayerTeams()">Save Teams</button>
                     </div>
                 </div>
@@ -580,13 +855,13 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="resetSessionModalLabel">Reset session</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" onclick="closeModalById('resetSessionModal')" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         Choose whether to keep the current player list or clear all players.
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="closeModalById('resetSessionModal')">Cancel</button>
                         <button type="button" class="btn btn-outline-danger" onclick="resetApplicationData()">Reset application data</button>
                         <button type="button" class="btn btn-outline-danger" onclick="clearSession()">Clear all players</button>
                         <button type="button" class="btn btn-primary" onclick="resetSessionWithPlayers()">Reset with current players</button>
@@ -599,11 +874,11 @@
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title" id="matchPreviewModalLabel">Next Match Preview</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <button type="button" class="btn-close" onclick="closeModalById('matchPreviewModal')" aria-label="Close"></button>
                             </div>
                             <div class="modal-body" id="matchPreviewContent"></div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="closeModalById('matchPreviewModal')">Close</button>
                                 <button type="button" class="btn btn-primary" onclick="confirmPreviewedMatch()">Confirm & Start</button>
                             </div>
                         </div>
@@ -614,20 +889,20 @@
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title" id="matchmakerSettingsModalLabel">Matchmaker Settings</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <button type="button" class="btn-close" onclick="closeModalById('matchmakerSettingsModal')" aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
                                 <label for="repeatPartnerWeight">Repeat-partner avoidance</label>
-                                <span class="settingInfo" tabindex="0" role="note" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Controls how strongly the matchmaker avoids players sharing a court repeatedly. Random: balances partner variety across all matches. Graded: avoids repeat partners while preserving grade-compatible groups. Teams: reduces repeated partners inside and between team courts.">i</span>
+                                <span class="settingInfo" tabindex="0" role="note" data-tooltip="Controls how strongly the matchmaker avoids players sharing a court repeatedly. Random: balances partner variety across all matches. Graded: avoids repeat partners while preserving grade-compatible groups. Teams: reduces repeated partners inside and between team courts.">i</span>
                                 <input type="range" class="form-range" id="repeatPartnerWeight" min="0" max="200" step="10" value="100">
                                 <label for="gradeBalanceWeight">Grade balance</label>
-                                <span class="settingInfo" tabindex="0" role="note" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Controls how close players grades must be within a court. Random: creates more evenly graded games while still mixing levels. Graded: strongly favours close divisions. Teams: prioritises similarly graded fillers when a team has only 2 or 3 available players.">i</span>
+                                <span class="settingInfo" tabindex="0" role="note" data-tooltip="Controls how close player grades must be within a court. Random: creates more evenly graded games while still mixing levels. Graded: strongly favours close divisions. Teams: prioritises similarly graded fillers when a team has only 2 or 3 available players.">i</span>
                                 <input type="range" class="form-range" id="gradeBalanceWeight" min="0" max="100" step="5" value="25">
                                 <label for="gameBalanceWeight">Game-count balance</label>
-                                <span class="settingInfo" tabindex="0" role="note" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Controls how strongly the matchmaker favours courts with similar games-played totals. Random: spreads game counts evenly. Graded: favours similarly played players within a grade. Teams: helps each team and its players receive a fair number of games.">i</span>
+                                <span class="settingInfo" tabindex="0" role="note" data-tooltip="Controls how strongly the matchmaker favours courts with similar games-played totals. Random: spreads game counts evenly. Graded: favours similarly played players within a grade. Teams: helps each team and its players receive a fair number of games.">i</span>
                                 <input type="range" class="form-range" id="gameBalanceWeight" min="0" max="50" step="1" value="2">
                                 <label for="teamPriorityWeight">Team priority</label>
-                                <span class="settingInfo" tabindex="0" role="note" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Controls how strongly registered team membership is prioritised. Random: mainly no effect unless players share a team. Graded: mainly no effect unless team-compatible alternatives are otherwise equal. Teams: favours teams with lower team-game counts and more available team members.">i</span>
+                                <span class="settingInfo" tabindex="0" role="note" data-tooltip="Controls how strongly registered team membership is prioritised. Random: mainly no effect unless players share a team. Graded: mainly no effect unless team-compatible alternatives are otherwise equal. Teams: favours teams with lower team-game counts and more available team members.">i</span>
                                 <input type="range" class="form-range" id="teamPriorityWeight" min="0" max="100" step="5" value="50">
                             </div>
                             <div class="modal-footer">
@@ -642,7 +917,7 @@
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title" id="matchmakerExplanationModalLabel">Matchmaker Explanation</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <button type="button" class="btn-close" onclick="closeModalById('matchmakerExplanationModal')" aria-label="Close"></button>
                             </div>
                             <div class="modal-body" id="matchmakerExplanationContent"></div>
                         </div>
@@ -653,7 +928,7 @@
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title" id="gradeSuggestionsModalLabel">Grade Recalibration Suggestions</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <button type="button" class="btn-close" onclick="closeModalById('gradeSuggestionsModal')" aria-label="Close"></button>
                             </div>
                             <div class="modal-body" id="gradeSuggestionsContent"></div>
                         </div>
@@ -718,17 +993,11 @@
         function openModalById(modalId) {
             const modalElement = document.getElementById(modalId)
             if (!modalElement) return
-            if (window.bootstrap?.Modal) {
-                window.bootstrap.Modal.getOrCreateInstance(modalElement).show()
-                if (modalId === 'matchmakerSettingsModal') initialiseSettingTooltips(modalElement)
-                return
-            }
             document.querySelectorAll('.modal.show').forEach(openModal => {
                 openModal.classList.remove('show')
                 openModal.style.display = 'none'
                 openModal.setAttribute('aria-hidden', 'true')
             })
-            document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.remove())
             modalElement.classList.add('show')
             modalElement.style.display = 'block'
             modalElement.removeAttribute('aria-hidden')
@@ -738,30 +1007,14 @@
         function closeModalById(modalId) {
             const modalElement = document.getElementById(modalId)
             if (!modalElement) return
-            if (window.bootstrap?.Modal) {
-                const modal = window.bootstrap.Modal.getInstance(modalElement)
-                if (modal) modal.hide()
-                else {
-                    modalElement.classList.remove('show')
-                    modalElement.style.display = 'none'
-                }
-            } else {
-                modalElement.classList.remove('show')
-                modalElement.style.display = 'none'
-            }
-            document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.remove())
+            modalElement.classList.remove('show')
+            modalElement.style.display = 'none'
+            modalElement.setAttribute('aria-hidden', 'true')
             if (!document.querySelector('.modal.show')) document.body.classList.remove('modal-open')
         }
 
         function initialiseSettingTooltips(modalElement) {
-            if (!window.bootstrap?.Tooltip) return
-            modalElement.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(element => {
-                window.bootstrap.Tooltip.getOrCreateInstance(element, {
-                    trigger: 'hover focus',
-                    html: false,
-                    container: 'body'
-                })
-            })
+            // Tooltips are implemented with CSS attribute content on .settingInfo.
         }
 
         function persistPlayers() {
@@ -899,8 +1152,6 @@
             } catch (error) {
                 console.warn('Could not persist matchmaker settings:', error)
             }
-            const modal = window.bootstrap?.Modal?.getInstance(document.getElementById('matchmakerSettingsModal'))
-            if (modal) modal.hide()
             closeModalById('matchmakerSettingsModal')
         }
 
@@ -1053,10 +1304,7 @@
 
         function closeResetModal() {
             const modalElement = document.getElementById('resetSessionModal')
-            if (modalElement && window.bootstrap && window.bootstrap.Modal) {
-                const modal = window.bootstrap.Modal.getInstance(modalElement)
-                if (modal) modal.hide()
-            }
+            if (modalElement) closeModalById('resetSessionModal')
         }
 
         function resetSessionWithPlayers() {
@@ -1717,22 +1965,18 @@
                 !event.target.closest('.playerSwapDropdown')) {
                 closePlayerSwapDropdowns()
             }
-        })
 
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape') closePlayerSwapDropdowns()
-        })
-
-        document.addEventListener('hidden.bs.modal', () => {
-            if (!document.querySelector('.modal.show')) {
-                document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.remove())
-                document.body.classList.remove('modal-open')
+            if (event.target.classList.contains('modal') &&
+                event.target === event.target.closest('.modal')) {
+                closeModalById(event.target.id)
             }
         })
 
-        document.addEventListener('shown.bs.modal', event => {
-            if (event.target.id === 'matchmakerSettingsModal') {
-                initialiseSettingTooltips(event.target)
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                closePlayerSwapDropdowns()
+                const openModal = document.querySelector('.modal.show')
+                if (openModal) closeModalById(openModal.id)
             }
         })
 
@@ -1956,18 +2200,10 @@
                     </div>
                 `).join('')
             }
-            if (window.bootstrap?.Modal) {
-                window.bootstrap.Modal.getOrCreateInstance(document.getElementById('matchPreviewModal')).show()
-            } else {
-                openModalById('matchPreviewModal')
-            }
+            openModalById('matchPreviewModal')
         }
 
         function confirmPreviewedMatch() {
-            if (window.bootstrap?.Modal) {
-                const modal = window.bootstrap.Modal.getInstance(document.getElementById('matchPreviewModal'))
-                if (modal) modal.hide()
-            }
             closeModalById('matchPreviewModal')
             setGames(false)
         }
@@ -2603,9 +2839,7 @@
                     </div>
                 `).join('')
             }
-            if (window.bootstrap && window.bootstrap.Modal) {
-                window.bootstrap.Modal.getOrCreateInstance(document.getElementById('playerTeamsModal')).show()
-            }
+            openModalById('playerTeamsModal')
         }
 
         function savePlayerTeams() {
@@ -2621,10 +2855,7 @@
             persistPlayers()
             setTable()
             editingTeamsPlayerIndex = null
-            if (window.bootstrap && window.bootstrap.Modal) {
-                const modal = window.bootstrap.Modal.getInstance(document.getElementById('playerTeamsModal'))
-                if (modal) modal.hide()
-            }
+            closeModalById('playerTeamsModal')
         }
 
         function setPlayerPaid(index, value) {
