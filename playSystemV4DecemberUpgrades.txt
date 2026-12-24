@@ -1,0 +1,89 @@
+December Play System Upgrades
+==============================
+
+Changes Made
+
+- Player Gender
+  - Added Man, Woman, and Other gender options.
+  - Added gender selection and editing for each player.
+  - Added gender to player CSV imports and exports.
+
+- Gender-Based Matchmaking
+  - Alternates match rounds between mixed and same-gender formats.
+  - Mixed rounds aim to create teams with two men and two women.
+  - Falls back to ladies-only matches, then mens-only matches.
+  - Applied to both random and graded match modes.
+
+- Repeat Partner Matching
+  - Tracks how many times each pair of players has shared a match.
+  - Penalizes court combinations that reuse the same player pairs.
+  - Applies partner history in mixed, ladies, mens, open, and graded court selection.
+
+- Teams Match Mode
+  - Added a Teams player mode alongside Random and Graded.
+  - Added comma-separated team membership for players in the UI and CSV import/export.
+  - Matches team members together wherever possible.
+  - Tracks games played for each individual team.
+  - Fills incomplete teams with the closest-grade available players.
+  - Added Team membership editing for both present and not-present players.
+  - Updated court player swaps to account for team membership when suggesting replacements.
+
+- Player Status Accuracy
+  - Fixed attending-player status updates across multiple courts.
+  - Players assigned to any court are displayed as Playing.
+  - Active players not assigned to a court are displayed as Waiting.
+  - Corrected Teams mode status handling so processing later courts does not reset earlier courts.
+
+- Match Scores
+  - Added score inputs for each team directly alongside the player names.
+  - Scores are saved when Next Game is clicked or when a session report is opened/exported.
+  - Re-entering a score updates or replaces the existing result.
+
+- Player Swapping
+  - Clicking a court-assigned player name opens a replacement dropdown.
+  - Shows only active players who are not already on that court.
+  - Suggests the closest gender and division match first.
+  - Updates court assignments, games played, partner stats, and score allocation after swapping.
+
+- Announce Players
+  - Announces each court as two partnerships against the opposing partnership.
+  - Uses the format:
+    Court 1: Player A and Player B vs Player C and Player D
+
+- Session Statistics
+  - Tracks wins, losses, points scored, points conceded, and average point margin.
+  - Calculates a performance metric as:
+    (2 x wins) - losses + average point margin
+  - Uses performance to influence stronger/weaker player selection in graded games.
+
+- Match Report
+  - Added an End Session / Show Report view.
+  - Added Show Match Report / Hide Match Report controls.
+  - Report can be viewed while the session remains active.
+  - Added CSV export containing player statistics.
+
+- Player Status Controls
+  - Removed the obsolete Toggle Playing button.
+  - Replaced Paid/Unpaid text and Set button with a direct Paid/Unpaid dropdown.
+  - Replaced Member text with direct Member/Non-member dropdown.
+
+- Session Reset
+  - Added a Reset Session button beside Start Timer.
+  - Added a modal offering either:
+    - Reset with current players.
+    - Clear all players.
+
+- Reset with Current Players
+  - Keeps all player details.
+  - Resets games played, wins, losses, points, performance, partner history, and session matches.
+  - Clears court assignments and report data.
+
+- Clear All Players
+  - Removes all players and saved session player data.
+  - Resets all session counters and court state.
+
+- UI and Reliability Improvements
+  - Corrected score-control layout using 9-column player areas and 3-column score areas.
+  - Removed duplicate score counters.
+  - Added report visibility controls.
+  - Added validation and browser testing for the new flows.

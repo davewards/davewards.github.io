@@ -1,0 +1,27 @@
+Name,Division,Gender,Paid,Member,Games Played,Teams
+Alex Morgan,1,Man,true,true,0,"Shuttle A, County"
+Ben Taylor,2,Man,false,true,0,"Shuttle A"
+Chris Walker,3,Man,true,false,0
+Daniel Lewis,3,Man,false,false,0
+Edward Clark,4,Man,true,true,0
+Finn Roberts,4,Man,false,false,0
+George Hall,5,Man,true,true,0
+Harry Green,5,Man,false,false,0
+Ian Baker,6,Man,true,false,0
+Jack Evans,6,Man,false,true,0
+Leo King,7,Man,true,false,0
+Max Turner,8,Man,false,false,0
+Amelia Scott,1,Woman,true,true,0
+Beth Young,2,Woman,false,true,0
+Chloe Harris,3,Woman,true,false,0
+Daisy Martin,3,Woman,false,false,0
+Ella Wright,4,Woman,true,true,0
+Freya Cooper,4,Woman,false,false,0
+Grace Ward,5,Woman,true,true,0
+Holly Phillips,5,Woman,false,false,0
+Isla Campbell,6,Woman,true,false,0
+Jasmine Wood,6,Woman,false,true,0
+Katie Mitchell,7,Woman,true,false,0
+Laura Adams,8,Woman,false,false,0
+Morgan Reed,4,Other,true,false,0
+Robin Price,5,Other,false,true,0
