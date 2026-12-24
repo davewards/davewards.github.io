@@ -179,6 +179,54 @@
         background: #dcecff;
         font-weight: 700;
       }
+      .settingInfo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        margin-left: 6px;
+        border: 1px solid #6c757d;
+        border-radius: 50%;
+        color: #495057;
+        background: white;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1;
+        cursor: help;
+      }
+      @media (max-width: 768px) {
+        body {
+          max-width: 100vw !important;
+          margin-left: 0 !important;
+        }
+        .container {
+          margin: 12px auto;
+          max-width: 100%;
+          padding-left: 8px;
+          padding-right: 8px;
+        }
+        [id^="court"] {
+          margin-bottom: 12px;
+        }
+        .teamNames h3,
+        .playerBlock h3 {
+          font-size: 16px;
+        }
+        .teamNames,
+        .teamScore {
+          padding: 4px;
+        }
+        .courtScoreInput {
+          max-width: 50px;
+        }
+        .table {
+          font-size: 14px;
+        }
+        .playerSwapDropdown {
+          max-height: 180px;
+        }
+      }
     </style>
 </head>
 
@@ -314,16 +362,22 @@
                 </div>
             </div>
             <div class="row">
-                <div class=" col-sm-12 col-md-3 mt-3 mb-3">
+                <div class=" col-sm-6 col-md-2 mt-3 mb-3">
                     <button id="newGame" onclick="setGames()" style="background-color: #7ba1ea80; width: 100%;">Next Game</button>
                 </div>
-                <div class=" col-sm-12 col-md-3 mt-3 mb-3 float-right">
+                <div class=" col-sm-6 col-md-2 mt-3 mb-3 float-right">
+                    <button id="previewGame" onclick="showMatchPreview()" style="background-color: #9dc7e580; width: 100%;">Preview Match</button>
+                </div>
+                <div class=" col-sm-6 col-md-2 mt-3 mb-3 float-right">
+                    <button id="undoLastRound" onclick="undoLastRound()" style="background-color: #f1d47b80; width: 100%;">Undo Last Round</button>
+                </div>
+                <div class=" col-sm-6 col-md-2 mt-3 mb-3 float-right">
                     <button id="announceGame" onclick="announcePlayers()" style="background-color: #7bc1ea80; width: 100%;">Announce Players</button>
                 </div>
-                <div class=" col-sm-12 col-md-3 mt-3 mb-3 float-right">
+                <div class=" col-sm-6 col-md-2 mt-3 mb-3 float-right">
                     <button id="startTimer" onclick="startTimer()" style="background-color: #61ad7180; width: 100%;">Start Timer</button>
                 </div>
-                <div class=" col-sm-12 col-md-3 mt-3 mb-3 float-right">
+                <div class=" col-sm-6 col-md-2 mt-3 mb-3 float-right">
                     <button id="resetSession" type="button" data-bs-toggle="modal" data-bs-target="#resetSessionModal" style="background-color: #ea9b7b80; width: 100%;">Reset Session</button>
                 </div>
             </div>
@@ -350,6 +404,10 @@
                         <option value="graded">Graded</option>
                         <option value="teams">Teams</option>
                     </select>
+                    <button type="button" class="btn btn-sm btn-outline-secondary mt-2" onclick="renderRegisteredTeams()" data-bs-toggle="modal" data-bs-target="#teamRegistryModal">Manage Teams</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary mt-1" onclick="openModalById('matchmakerSettingsModal')">Matchmaker Settings</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary mt-1" onclick="showGradeSuggestions(); openModalById('gradeSuggestionsModal')">Grade Suggestions</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary mt-1" onclick="showMatchmakerExplanation(); openModalById('matchmakerExplanationModal')">Why This Match?</button>
                     <div id="roundMatchMode" style="font-size: 14px; margin-top: 5px;"></div>
                 </div>
                 <!-- <div class="col-sm-12 col-md-4 pl-4 float-left">
@@ -382,7 +440,7 @@
                         </select>
                     </div>
                     <div class="col-sm-12 col-md-2 pl-4 float-left">
-                        <input type="text" class="form-control" id="newPlayerTeams" name="newPlayerTeams" placeholder="Teams, comma separated">
+                        <input type="text" class="form-control" id="newPlayerTeams" name="newPlayerTeams" list="teamSuggestions" placeholder="Teams, comma separated">
                     </div>
                     <div class="col-sm-12 col-md-2 pl-4 float-left text-center">
                       <div class="row">
@@ -479,6 +537,44 @@
                 </table>
             </div>
         </div>
+        <datalist id="teamSuggestions"></datalist>
+        <div class="modal fade" id="teamRegistryModal" tabindex="-1" aria-labelledby="teamRegistryModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="teamRegistryModalLabel">Manage Teams</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <label for="newRegisteredTeam">Add team</label>
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control" id="newRegisteredTeam" placeholder="Team name">
+                            <button type="button" class="btn btn-outline-primary" onclick="addRegisteredTeam()">Add</button>
+                        </div>
+                        <div id="registeredTeamList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="playerTeamsModal" tabindex="-1" aria-labelledby="playerTeamsModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="playerTeamsModalLabel">Player Teams</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="playerTeamOptions"></div>
+                        <label for="additionalPlayerTeam" class="mt-3">New team</label>
+                        <input type="text" class="form-control" id="additionalPlayerTeam" list="teamSuggestions" placeholder="Type a team name">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" onclick="savePlayerTeams()">Save Teams</button>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="modal fade" id="resetSessionModal" tabindex="-1" aria-labelledby="resetSessionModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
@@ -491,12 +587,78 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-outline-danger" onclick="resetApplicationData()">Reset application data</button>
                         <button type="button" class="btn btn-outline-danger" onclick="clearSession()">Clear all players</button>
                         <button type="button" class="btn btn-primary" onclick="resetSessionWithPlayers()">Reset with current players</button>
                     </div>
                 </div>
             </div>
         </div>
+                <div class="modal fade" id="matchPreviewModal" tabindex="-1" aria-labelledby="matchPreviewModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="matchPreviewModalLabel">Next Match Preview</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body" id="matchPreviewContent"></div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                                <button type="button" class="btn btn-primary" onclick="confirmPreviewedMatch()">Confirm & Start</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal fade" id="matchmakerSettingsModal" tabindex="-1" aria-labelledby="matchmakerSettingsModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="matchmakerSettingsModalLabel">Matchmaker Settings</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <label for="repeatPartnerWeight">Repeat-partner avoidance</label>
+                                <span class="settingInfo" tabindex="0" role="note" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Controls how strongly the matchmaker avoids players sharing a court repeatedly. Random: balances partner variety across all matches. Graded: avoids repeat partners while preserving grade-compatible groups. Teams: reduces repeated partners inside and between team courts.">i</span>
+                                <input type="range" class="form-range" id="repeatPartnerWeight" min="0" max="200" step="10" value="100">
+                                <label for="gradeBalanceWeight">Grade balance</label>
+                                <span class="settingInfo" tabindex="0" role="note" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Controls how close players grades must be within a court. Random: creates more evenly graded games while still mixing levels. Graded: strongly favours close divisions. Teams: prioritises similarly graded fillers when a team has only 2 or 3 available players.">i</span>
+                                <input type="range" class="form-range" id="gradeBalanceWeight" min="0" max="100" step="5" value="25">
+                                <label for="gameBalanceWeight">Game-count balance</label>
+                                <span class="settingInfo" tabindex="0" role="note" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Controls how strongly the matchmaker favours courts with similar games-played totals. Random: spreads game counts evenly. Graded: favours similarly played players within a grade. Teams: helps each team and its players receive a fair number of games.">i</span>
+                                <input type="range" class="form-range" id="gameBalanceWeight" min="0" max="50" step="1" value="2">
+                                <label for="teamPriorityWeight">Team priority</label>
+                                <span class="settingInfo" tabindex="0" role="note" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Controls how strongly registered team membership is prioritised. Random: mainly no effect unless players share a team. Graded: mainly no effect unless team-compatible alternatives are otherwise equal. Teams: favours teams with lower team-game counts and more available team members.">i</span>
+                                <input type="range" class="form-range" id="teamPriorityWeight" min="0" max="100" step="5" value="50">
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" onclick="resetMatchmakerWeights()">Reset to Defaults</button>
+                                <button type="button" class="btn btn-primary" onclick="saveMatchmakerWeights()">Save Settings</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal fade" id="matchmakerExplanationModal" tabindex="-1" aria-labelledby="matchmakerExplanationModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="matchmakerExplanationModalLabel">Matchmaker Explanation</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body" id="matchmakerExplanationContent"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal fade" id="gradeSuggestionsModal" tabindex="-1" aria-labelledby="gradeSuggestionsModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="gradeSuggestionsModalLabel">Grade Recalibration Suggestions</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body" id="gradeSuggestionsContent"></div>
+                        </div>
+                    </div>
+                </div>
         <script>
         let players = [];
         let captained = {};
@@ -525,6 +687,24 @@
         const playerTeamGamesIndex = 14
         let timerInterval = null
         let sessionMatches = []
+        let knownTeams = []
+        let editingTeamsPlayerIndex = null
+        let lastRoundSnapshot = null
+        let matchmakerWeights = {
+            repeatPartner: 100,
+            gradeBalance: 25,
+            gameBalance: 2,
+            teamPriority: 50
+        }
+
+        function setPlayerSlotName(slotId, name) {
+            const slot = document.getElementById(slotId)
+            if (!slot) return
+            slot.replaceChildren()
+            const heading = document.createElement('h3')
+            heading.textContent = String(name)
+            slot.appendChild(heading)
+        }
 
         function escapeHtml(value) {
             return String(value)
@@ -535,8 +715,244 @@
                 .replaceAll("'", '&#039;')
         }
 
+        function openModalById(modalId) {
+            const modalElement = document.getElementById(modalId)
+            if (!modalElement) return
+            if (window.bootstrap?.Modal) {
+                window.bootstrap.Modal.getOrCreateInstance(modalElement).show()
+                if (modalId === 'matchmakerSettingsModal') initialiseSettingTooltips(modalElement)
+                return
+            }
+            document.querySelectorAll('.modal.show').forEach(openModal => {
+                openModal.classList.remove('show')
+                openModal.style.display = 'none'
+                openModal.setAttribute('aria-hidden', 'true')
+            })
+            document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.remove())
+            modalElement.classList.add('show')
+            modalElement.style.display = 'block'
+            modalElement.removeAttribute('aria-hidden')
+            document.body.classList.add('modal-open')
+        }
+
+        function closeModalById(modalId) {
+            const modalElement = document.getElementById(modalId)
+            if (!modalElement) return
+            if (window.bootstrap?.Modal) {
+                const modal = window.bootstrap.Modal.getInstance(modalElement)
+                if (modal) modal.hide()
+                else {
+                    modalElement.classList.remove('show')
+                    modalElement.style.display = 'none'
+                }
+            } else {
+                modalElement.classList.remove('show')
+                modalElement.style.display = 'none'
+            }
+            document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.remove())
+            if (!document.querySelector('.modal.show')) document.body.classList.remove('modal-open')
+        }
+
+        function initialiseSettingTooltips(modalElement) {
+            if (!window.bootstrap?.Tooltip) return
+            modalElement.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(element => {
+                window.bootstrap.Tooltip.getOrCreateInstance(element, {
+                    trigger: 'hover focus',
+                    html: false,
+                    container: 'body'
+                })
+            })
+        }
+
         function persistPlayers() {
-            window.localStorage.setItem('players', JSON.stringify(players))
+            try {
+                window.localStorage.setItem('players', JSON.stringify(players))
+            } catch (error) {
+                console.warn('Could not persist player data:', error)
+            }
+        }
+
+        function persistSession() {
+            persistPlayers()
+            try {
+                compactSessionHistory()
+                window.localStorage.setItem('sessionMatches', JSON.stringify(sessionMatches))
+                window.localStorage.setItem('totalGamesPlayed', String(totalGamesPlayed))
+            } catch (error) {
+                console.warn('Could not persist session state:', error)
+                try {
+                    const compactMatches = sessionMatches.slice(-50)
+                    window.localStorage.setItem('sessionMatches', JSON.stringify(compactMatches))
+                    sessionMatches = compactMatches
+                } catch (compactError) {
+                    console.warn('Storage quota exceeded and match history could not be compacted:', compactError)
+                }
+            }
+        }
+
+        function compactSessionHistory() {
+            if (sessionMatches.length > 250) {
+                sessionMatches = sessionMatches.slice(-250)
+            }
+        }
+
+        function createLastRoundSnapshot() {
+            const courtNames = []
+            for (let courtNumber = 1; courtNumber <= 8; courtNumber++) {
+                const names = []
+                for (let index = 0; index < 4; index++) {
+                    const slot = document.getElementById(`player${(courtNumber - 1) * 4 + index + 1}`)
+                    if (slot) {
+                        const name = slot.textContent.trim()
+                        if (name) names.push(name)
+                    }
+                }
+                courtNames[courtNumber - 1] = names
+            }
+            lastRoundSnapshot = {
+                players: JSON.parse(JSON.stringify(players)),
+                sessionMatches: JSON.parse(JSON.stringify(sessionMatches)),
+                totalGamesPlayed,
+                captained: JSON.parse(JSON.stringify(captained)),
+                courtNames,
+                courtVisible: Array.from({ length: 8 }, (_, index) => {
+                    const court = document.getElementById(`court${index + 1}`)
+                    return court ? court.style.display !== 'none' : false
+                }),
+                scores: Array.from({ length: 8 }, (_, index) => ({
+                    a: document.getElementById(`court${index + 1}ScoreA`)?.value || '',
+                    b: document.getElementById(`court${index + 1}ScoreB`)?.value || ''
+                })),
+                courtHeadings: Array.from({ length: 8 }, (_, index) => {
+                    const heading = document.querySelector(`#court${index + 1} .courtRow`)
+                    return heading ? heading.textContent : `Court ${index + 1}`
+                })
+            }
+        }
+
+        function undoLastRound() {
+            if (!lastRoundSnapshot) {
+                alert('There is no round to undo.')
+                return
+            }
+            players = JSON.parse(JSON.stringify(lastRoundSnapshot.players))
+            sessionMatches = JSON.parse(JSON.stringify(lastRoundSnapshot.sessionMatches))
+            totalGamesPlayed = lastRoundSnapshot.totalGamesPlayed
+            captained = JSON.parse(JSON.stringify(lastRoundSnapshot.captained))
+
+            lastRoundSnapshot.courtNames.forEach((names, courtIndex) => {
+                names.forEach((name, index) => {
+                    setPlayerSlotName(`player${courtIndex * 4 + index + 1}`, name)
+                })
+                if (names.length === 4) setCourtScoreControls(courtIndex + 1, names)
+                const heading = document.querySelector(`#court${courtIndex + 1} .courtRow`)
+                if (heading) heading.textContent = lastRoundSnapshot.courtHeadings[courtIndex]
+                const court = document.getElementById(`court${courtIndex + 1}`)
+                if (court) court.style.display = lastRoundSnapshot.courtVisible[courtIndex] ? 'block' : 'none'
+                const scoreA = document.getElementById(`court${courtIndex + 1}ScoreA`)
+                const scoreB = document.getElementById(`court${courtIndex + 1}ScoreB`)
+                if (scoreA) scoreA.value = lastRoundSnapshot.scores[courtIndex]?.a || ''
+                if (scoreB) scoreB.value = lastRoundSnapshot.scores[courtIndex]?.b || ''
+            })
+
+            persistSession()
+            setTable()
+
+            window.addEventListener('beforeunload', event => {
+                const hasActiveSession = totalGamesPlayed > 0 ||
+                    sessionMatches.length > 0 ||
+                    document.querySelectorAll('.courtScoreInput').length > 0 ||
+                    players.some(player => player[playerPlayingStatusIndex] === 'Playing')
+                if (!hasActiveSession) return
+                event.preventDefault()
+                event.returnValue = ''
+            })
+            lastRoundSnapshot = null
+            alert('Last round restored.')
+        }
+
+        function loadMatchmakerWeights() {
+            try {
+                const saved = JSON.parse(window.localStorage.getItem('matchmakerWeights'))
+                if (saved && typeof saved === 'object') {
+                    matchmakerWeights = {
+                        repeatPartner: Number(saved.repeatPartner) >= 0 ? Number(saved.repeatPartner) : 100,
+                        gradeBalance: Number(saved.gradeBalance) >= 0 ? Number(saved.gradeBalance) : 25,
+                        gameBalance: Number(saved.gameBalance) >= 0 ? Number(saved.gameBalance) : 2,
+                        teamPriority: Number(saved.teamPriority) >= 0 ? Number(saved.teamPriority) : 50
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load matchmaker settings:', error)
+            }
+        }
+
+        function saveMatchmakerWeights() {
+            matchmakerWeights = {
+                repeatPartner: Number(document.getElementById('repeatPartnerWeight').value),
+                gradeBalance: Number(document.getElementById('gradeBalanceWeight').value),
+                gameBalance: Number(document.getElementById('gameBalanceWeight').value),
+                teamPriority: Number(document.getElementById('teamPriorityWeight').value)
+            }
+            try {
+                window.localStorage.setItem('matchmakerWeights', JSON.stringify(matchmakerWeights))
+            } catch (error) {
+                console.warn('Could not persist matchmaker settings:', error)
+            }
+            const modal = window.bootstrap?.Modal?.getInstance(document.getElementById('matchmakerSettingsModal'))
+            if (modal) modal.hide()
+            closeModalById('matchmakerSettingsModal')
+        }
+
+        function resetMatchmakerWeights() {
+            matchmakerWeights = { repeatPartner: 100, gradeBalance: 25, gameBalance: 2, teamPriority: 50 }
+            document.getElementById('repeatPartnerWeight').value = 100
+            document.getElementById('gradeBalanceWeight').value = 25
+            document.getElementById('gameBalanceWeight').value = 2
+            document.getElementById('teamPriorityWeight').value = 50
+        }
+
+        function loadKnownTeams() {
+            try {
+                const saved = JSON.parse(window.localStorage.getItem('knownTeams'))
+                knownTeams = Array.isArray(saved) ? saved : []
+            } catch (error) {
+                knownTeams = []
+            }
+            syncKnownTeams()
+            updateTeamSuggestions()
+        }
+
+        function persistKnownTeams() {
+            knownTeams = [...new Set(knownTeams
+                .map(team => String(team).trim())
+                .filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b))
+            try {
+                window.localStorage.setItem('knownTeams', JSON.stringify(knownTeams))
+            } catch (error) {
+                console.warn('Could not persist team registry:', error)
+            }
+            updateTeamSuggestions()
+            renderRegisteredTeams()
+        }
+
+        function syncKnownTeams() {
+            players.forEach(player => {
+                getTeamNames(player).forEach(team => {
+                    if (!knownTeams.includes(team)) knownTeams.push(team)
+                })
+            })
+        }
+
+        function updateTeamSuggestions() {
+            const datalist = document.getElementById('teamSuggestions')
+            if (!datalist) return
+            datalist.innerHTML = knownTeams
+                .slice()
+                .sort((a, b) => a.localeCompare(b))
+                .map(team => `<option value="${escapeHtml(team)}"></option>`)
+                .join('')
         }
 
         function loadPlayers() {
@@ -574,6 +990,21 @@
         }
 
         loadPlayers()
+        loadKnownTeams()
+        loadMatchmakerWeights()
+        document.getElementById('repeatPartnerWeight').value = matchmakerWeights.repeatPartner
+        document.getElementById('gradeBalanceWeight').value = matchmakerWeights.gradeBalance
+        document.getElementById('gameBalanceWeight').value = matchmakerWeights.gameBalance
+        document.getElementById('teamPriorityWeight').value = matchmakerWeights.teamPriority
+        try {
+            const savedMatches = JSON.parse(window.localStorage.getItem('sessionMatches'))
+            if (Array.isArray(savedMatches)) sessionMatches = savedMatches
+            const savedGameCount = Number.parseInt(window.localStorage.getItem('totalGamesPlayed'), 10)
+            if (Number.isInteger(savedGameCount) && savedGameCount >= 0) totalGamesPlayed = savedGameCount
+        } catch (error) {
+            sessionMatches = []
+            totalGamesPlayed = 0
+        }
         setTable()
 
         function resetPlayers() {
@@ -654,9 +1085,33 @@
             totalGamesPlayed = 0
             sessionMatches = []
             resetCourtDisplay()
-            persistPlayers()
+            persistSession()
             setTable()
             closeResetModal()
+        }
+
+        function resetApplicationData() {
+            if (!confirm('This removes all players, teams, session results, match history, and matchmaker settings. Continue?')) return
+            try {
+                window.localStorage.clear()
+            } catch (error) {
+                console.warn('Could not clear application storage:', error)
+            }
+            players = []
+            knownTeams = []
+            sessionMatches = []
+            lastRoundSnapshot = null
+            totalGamesPlayed = 0
+            captained = {}
+            gradedPools = []
+            resetPools = []
+            gradedGamesCount = 0
+            matchmakerWeights = { repeatPartner: 100, gradeBalance: 25, gameBalance: 2, teamPriority: 50 }
+            resetMatchmakerWeights()
+            resetCourtDisplay()
+            setTable()
+            closeResetModal()
+            location.reload()
         }
 
         function clearSession() {
@@ -669,6 +1124,8 @@
             totalGamesPlayed = 0
             sessionMatches = []
             window.localStorage.removeItem('players')
+            window.localStorage.removeItem('sessionMatches')
+            window.localStorage.removeItem('totalGamesPlayed')
             resetCourtDisplay()
             setTable()
             closeResetModal()
@@ -738,9 +1195,9 @@
                     const poolSize = Math.min(12, remaining.length)
                     const nearbyPlayers = remaining.slice(0, poolSize)
                     const courtPlayers = chooseLeastRepeatedCourt(nearbyPlayers, 4, {
-                        repeatWeight: 100,
-                        gradeWeight: 25,
-                        gameWeight: 2
+                        repeatWeight: matchmakerWeights.repeatPartner,
+                        gradeWeight: matchmakerWeights.gradeBalance,
+                        gameWeight: matchmakerWeights.gameBalance
                     })
                     if (!courtPlayers.length) break
 
@@ -885,23 +1342,23 @@
                     const preferLadies = (totalGamesPlayed + courtIndex) % 2 === 0
                     if (preferLadies && women.length >= 4) {
                         courtPlayers = chooseLeastRepeatedCourt(women, 4, {
-                            repeatWeight: 100,
-                            gradeWeight: 5,
-                            gameWeight: 2
+                            repeatWeight: matchmakerWeights.repeatPartner,
+                            gradeWeight: matchmakerWeights.gradeBalance,
+                            gameWeight: matchmakerWeights.gameBalance
                         })
                         courtType = 'Ladies'
                     } else if (men.length >= 4) {
                         courtPlayers = chooseLeastRepeatedCourt(men, 4, {
-                            repeatWeight: 100,
-                            gradeWeight: 5,
-                            gameWeight: 2
+                            repeatWeight: matchmakerWeights.repeatPartner,
+                            gradeWeight: matchmakerWeights.gradeBalance,
+                            gameWeight: matchmakerWeights.gameBalance
                         })
                         courtType = 'Mens'
                     } else if (women.length >= 4) {
                         courtPlayers = chooseLeastRepeatedCourt(women, 4, {
-                            repeatWeight: 100,
-                            gradeWeight: 5,
-                            gameWeight: 2
+                            repeatWeight: matchmakerWeights.repeatPartner,
+                            gradeWeight: matchmakerWeights.gradeBalance,
+                            gameWeight: matchmakerWeights.gameBalance
                         })
                         courtType = 'Ladies'
                     } else if (men.length >= 2 && women.length >= 2) {
@@ -912,8 +1369,16 @@
                     }
                 } else if (men.length >= 2 && women.length >= 2) {
                     const mixedCombinations = []
-                    for (const chosenMen of getCombinations(men, 2)) {
-                        for (const chosenWomen of getCombinations(women, 2)) {
+                    const candidateMen = [...men].sort((a, b) =>
+                        a[playerGamesPlayedIndex] - b[playerGamesPlayedIndex] ||
+                        a[playerNameIndex].localeCompare(b[playerNameIndex])
+                    ).slice(0, 8)
+                    const candidateWomen = [...women].sort((a, b) =>
+                        a[playerGamesPlayedIndex] - b[playerGamesPlayedIndex] ||
+                        a[playerNameIndex].localeCompare(b[playerNameIndex])
+                    ).slice(0, 8)
+                    for (const chosenMen of getCombinations(candidateMen, 2)) {
+                        for (const chosenWomen of getCombinations(candidateWomen, 2)) {
                             mixedCombinations.push(chosenMen.concat(chosenWomen))
                         }
                     }
@@ -925,8 +1390,10 @@
                         const bestGrades = best.map(player => player[PlayerGradeIndex])
                         const gradeSpread = Math.max(...grades) - Math.min(...grades)
                         const bestGradeSpread = Math.max(...bestGrades) - Math.min(...bestGrades)
-                        const candidateScore = repeatCost * 100 + gradeSpread * 5
-                        const bestScore = bestRepeatCost * 100 + bestGradeSpread * 5
+                        const candidateScore = repeatCost * matchmakerWeights.repeatPartner +
+                            gradeSpread * matchmakerWeights.gradeBalance
+                        const bestScore = bestRepeatCost * matchmakerWeights.repeatPartner +
+                            bestGradeSpread * matchmakerWeights.gradeBalance
                         if (candidateScore < bestScore) return candidate
                         if (candidateScore === bestScore) {
                             const candidateKey = candidate.map(player => player[playerNameIndex]).sort().join('|')
@@ -938,23 +1405,23 @@
                     courtType = 'Mixed'
                 } else if (women.length >= 4) {
                     courtPlayers = chooseLeastRepeatedCourt(women, 4, {
-                        repeatWeight: 100,
-                        gradeWeight: 5,
-                        gameWeight: 2
+                        repeatWeight: matchmakerWeights.repeatPartner,
+                        gradeWeight: matchmakerWeights.gradeBalance,
+                        gameWeight: matchmakerWeights.gameBalance
                     })
                     courtType = 'Ladies'
                 } else if (men.length >= 4) {
                     courtPlayers = chooseLeastRepeatedCourt(men, 4, {
-                        repeatWeight: 100,
-                        gradeWeight: 5,
-                        gameWeight: 2
+                        repeatWeight: matchmakerWeights.repeatPartner,
+                        gradeWeight: matchmakerWeights.gradeBalance,
+                        gameWeight: matchmakerWeights.gameBalance
                     })
                     courtType = 'Mens'
                 } else {
                     courtPlayers = chooseLeastRepeatedCourt(remaining, 4, {
-                        repeatWeight: 100,
-                        gradeWeight: 5,
-                        gameWeight: 2
+                        repeatWeight: matchmakerWeights.repeatPartner,
+                        gradeWeight: matchmakerWeights.gradeBalance,
+                        gameWeight: matchmakerWeights.gameBalance
                     })
                     courtType = 'Open'
                 }
@@ -1178,11 +1645,24 @@
             updatedNames[removedIndex] = replacementName
 
             const teammates = courtNames.filter(name => name !== removedName)
+            let courtTeamName = null
+            if (document.getElementById('playerMode')?.value === 'teams') {
+                const heading = document.querySelector(`#court${courtNumber} .courtRow`)
+                const headingText = heading ? heading.textContent : ''
+                if (headingText.includes(' - ') && !headingText.includes('Mixed Teams')) {
+                    courtTeamName = headingText.split(' - ').slice(1).join(' - ').trim()
+                }
+            }
 
             players = players.map(player => {
                 if (player[playerNameIndex] === removedName) {
                     player[playerPlayingStatusIndex] = 'Waiting'
                     player[playerGamesPlayedIndex] = Math.max(0, player[playerGamesPlayedIndex] - 1)
+                    if (courtTeamName && player[playerTeamGamesIndex] &&
+                        getTeamNames(player).includes(courtTeamName)) {
+                        player[playerTeamGamesIndex][courtTeamName] =
+                            Math.max(0, (player[playerTeamGamesIndex][courtTeamName] || 0) - 1)
+                    }
                     if (player[playerGamesStatsIndex]) {
                         teammates.forEach(name => {
                             if (player[playerGamesStatsIndex][name] > 0) {
@@ -1194,6 +1674,11 @@
                 if (player[playerNameIndex] === replacementName) {
                     player[playerPlayingStatusIndex] = 'Playing'
                     player[playerGamesPlayedIndex] += 1
+                    if (courtTeamName && getTeamNames(player).includes(courtTeamName)) {
+                        if (!player[playerTeamGamesIndex]) player[playerTeamGamesIndex] = {}
+                        player[playerTeamGamesIndex][courtTeamName] =
+                            (player[playerTeamGamesIndex][courtTeamName] || 0) + 1
+                    }
                     if (!player[playerGamesStatsIndex]) player[playerGamesStatsIndex] = {}
                     teammates.forEach(name => {
                         player[playerGamesStatsIndex][name] =
@@ -1214,7 +1699,7 @@
             const playerStart = (courtNumber - 1) * 4 + 1
             updatedNames.forEach((name, index) => {
                 const slot = document.getElementById(`player${playerStart + index}`)
-                if (slot) slot.innerHTML = `<h3>${escapeHtml(name)}</h3>`
+                if (slot) setPlayerSlotName(`player${playerStart + index}`, name)
             })
             setCourtScoreControls(courtNumber, updatedNames)
 
@@ -1223,6 +1708,7 @@
             if (updatedScoreA) updatedScoreA.value = scoreAValue
             if (updatedScoreB) updatedScoreB.value = scoreBValue
 
+            persistSession()
             setTable()
         }
 
@@ -1235,6 +1721,19 @@
 
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape') closePlayerSwapDropdowns()
+        })
+
+        document.addEventListener('hidden.bs.modal', () => {
+            if (!document.querySelector('.modal.show')) {
+                document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.remove())
+                document.body.classList.remove('modal-open')
+            }
+        })
+
+        document.addEventListener('shown.bs.modal', event => {
+            if (event.target.id === 'matchmakerSettingsModal') {
+                initialiseSettingTooltips(event.target)
+            }
         })
 
         function collectCourtScores() {
@@ -1279,8 +1778,8 @@
                 })).filter(team => team.members.length >= 2)
 
                 viableTeams.sort((a, b) =>
-                    a.averageGames - b.averageGames ||
-                    b.members.length - a.members.length ||
+                    (a.averageGames - (a.members.length * matchmakerWeights.teamPriority / 100)) -
+                    (b.averageGames - (b.members.length * matchmakerWeights.teamPriority / 100)) ||
                     a.name.localeCompare(b.name)
                 )
 
@@ -1313,9 +1812,9 @@
                     }
                 } else {
                     courtPlayers = chooseLeastRepeatedCourt(remaining, 4, {
-                        repeatWeight: 100,
-                        gradeWeight: 5,
-                        gameWeight: 2
+                        repeatWeight: matchmakerWeights.repeatPartner,
+                        gradeWeight: matchmakerWeights.gradeBalance,
+                        gameWeight: matchmakerWeights.gameBalance
                     })
                 }
 
@@ -1385,8 +1884,7 @@
                 })
 
                 names.forEach((name, index) => {
-                    const slot = document.getElementById(`player${courtIndex * 4 + index + 1}`)
-                    if (slot) slot.innerHTML = `<h3>${escapeHtml(name)}</h3>`
+                    setPlayerSlotName(`player${courtIndex * 4 + index + 1}`, name)
                 })
                 setCourtScoreControls(courtNumber, names)
                 const heading = document.querySelector(`#court${courtNumber} .courtRow`)
@@ -1397,19 +1895,155 @@
             setTable()
         }
 
-        function setGames() {
-          if (!confirm("Please confirm that you intended to set the next game and didn't hit it by accident or are being an eejit and messing with the system!!")) {
+        function buildMatchPreview() {
+            const available = players.filter(player => player[playerActiveIndex])
+            const requestedCourts = Math.min(
+                8,
+                Math.max(1, Number.parseInt(document.getElementById('courtsAvailable').value, 10) || 4)
+            )
+            const maxPlayers = Math.min(
+                available.length,
+                Math.floor(available.length / 4) * 4,
+                requestedCourts * 4
+            )
+            if (maxPlayers < 4) return []
+
+            const mode = document.getElementById('playerMode').value
+            const selected = [...available]
+                .sort((a, b) => a[playerGamesPlayedIndex] - b[playerGamesPlayedIndex] ||
+                    a[playerNameIndex].localeCompare(b[playerNameIndex]))
+                .slice(0, maxPlayers)
+
+            if (mode === 'teams') {
+                return createTeamCourts(selected, requestedCourts).map(teamCourt => ({
+                    label: teamCourt.team ? `Team: ${teamCourt.team}` : 'Mixed teams',
+                    names: teamCourt.players.map(player => player[playerNameIndex])
+                }))
+            }
+
+            if (mode === 'graded') {
+                const sorted = [...selected].sort((a, b) =>
+                    a[PlayerGradeIndex] - b[PlayerGradeIndex] ||
+                    a[playerNameIndex].localeCompare(b[playerNameIndex])
+                )
+                const courts = []
+                for (let index = 0; index < maxPlayers && courts.length < requestedCourts; index += 4) {
+                    courts.push({
+                        label: 'Graded',
+                        names: sorted.slice(index, index + 4).map(player => player[playerNameIndex])
+                    })
+                }
+                return courts
+            }
+
+            const roundMode = (totalGamesPlayed + 1) % 2 === 0 ? 'sameGender' : 'mixed'
+            return createGenderBalancedCourts(selected, requestedCourts, roundMode).map(court => ({
+                label: court.type,
+                names: court.players.map(player => player[playerNameIndex])
+            }))
+        }
+
+        function showMatchPreview() {
+            const courts = buildMatchPreview()
+            const content = document.getElementById('matchPreviewContent')
+            if (!courts.length) {
+                content.innerHTML = '<p class="text-muted mb-0">At least four active players are required.</p>'
+            } else {
+                content.innerHTML = courts.map((court, index) => `
+                    <div class="border rounded p-3 mb-3">
+                        <h5>Court ${index + 1} - ${escapeHtml(court.label)}</h5>
+                        <p class="mb-0">${escapeHtml(court.names.slice(0, 2).join(' and '))} vs ${escapeHtml(court.names.slice(2, 4).join(' and '))}</p>
+                    </div>
+                `).join('')
+            }
+            if (window.bootstrap?.Modal) {
+                window.bootstrap.Modal.getOrCreateInstance(document.getElementById('matchPreviewModal')).show()
+            } else {
+                openModalById('matchPreviewModal')
+            }
+        }
+
+        function confirmPreviewedMatch() {
+            if (window.bootstrap?.Modal) {
+                const modal = window.bootstrap.Modal.getInstance(document.getElementById('matchPreviewModal'))
+                if (modal) modal.hide()
+            }
+            closeModalById('matchPreviewModal')
+            setGames(false)
+        }
+
+        function showMatchmakerExplanation() {
+            const active = players.filter(player => player[playerActiveIndex])
+            const factors = [
+                `Repeat-partner avoidance weight: ${matchmakerWeights.repeatPartner}`,
+                `Grade balance weight: ${matchmakerWeights.gradeBalance}`,
+                `Game-count balance weight: ${matchmakerWeights.gameBalance}`,
+                `Team priority weight: ${matchmakerWeights.teamPriority}`,
+                `Active players: ${active.length}`
+            ]
+            const totalRepeats = active.reduce((sum, player) => {
+                const stats = player[playerGamesStatsIndex] || {}
+                return sum + Object.values(stats).reduce((playerSum, count) => playerSum + (Number(count) || 0), 0)
+            }, 0) / 2
+            document.getElementById('matchmakerExplanationContent').innerHTML = `
+                <ul>${factors.map(factor => `<li>${escapeHtml(factor)}</li>`).join('')}</ul>
+                <p>Recorded partner appearances: <strong>${totalRepeats}</strong></p>
+                <p>Match selection minimizes repeated court pairs, then balances grade spread and games played.</p>
+            `
+        }
+
+        function showGradeSuggestions() {
+            const suggestions = getSessionReportRows()
+                .filter(row => row.wins + row.losses >= 3)
+                .map(row => {
+                    const matches = row.wins + row.losses
+                    const winRate = row.wins / matches
+                    let direction = 'Keep grade'
+                    let suggestedGrade = row.grade
+                    if (winRate >= 0.65 && row.averageMargin >= 3 && row.grade > 1) {
+                        direction = 'Consider stronger grade'
+                        suggestedGrade = row.grade - 1
+                    } else if (winRate <= 0.35 && row.averageMargin <= -3 && row.grade < 10) {
+                        direction = 'Consider weaker grade'
+                        suggestedGrade = row.grade + 1
+                    }
+                    return { ...row, direction, suggestedGrade }
+                })
+                .filter(row => row.direction !== 'Keep grade')
+
+            const content = document.getElementById('gradeSuggestionsContent')
+            if (!suggestions.length) {
+                content.innerHTML = '<p class="text-muted mb-0">No recalibration suggestion yet. At least three graded match results are needed.</p>'
+                return
+            }
+            content.innerHTML = suggestions.map(row => {
+                const playerIndex = players.findIndex(player => player[playerNameIndex] === row.name)
+                return `
+                <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
+                    <div>
+                        <strong>${escapeHtml(row.name)}</strong><br>
+                        Current grade ${row.grade} -> Suggested grade ${row.suggestedGrade}<br>
+                        <small>${row.direction}; ${row.wins}-${row.losses}, margin ${row.averageMargin.toFixed(1)}</small>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="applyGradeSuggestionAtIndex(${playerIndex}, ${row.suggestedGrade})">Apply</button>
+                </div>
+            `}).join('')
+        }
+
+        function applyGradeSuggestionAtIndex(playerIndex, suggestedGrade) {
+            const player = players[playerIndex]
+            if (!player) return
+            player[PlayerGradeIndex] = suggestedGrade
+            persistSession()
+            setTable()
+            showGradeSuggestions()
+        }
+
+        function setGames(confirmStart = true) {
+          if (confirmStart && !confirm("Please confirm that you intended to set the next game and didn't hit it by accident or are being an eejit and messing with the system!!")) {
             alert("Thank you for being honest.")
           } else {
-            collectCourtScores()
-            let s = [...Array(32)].map((_, i) => document.getElementById("player" + (i + 1)).innerHTML = '')
-            clearCourtScoreControls()
-            let courtHeaders = document.querySelectorAll('.courtRow')
-            courtHeaders.forEach((header, index) => header.textContent = `Court ${index + 1}`)
             let availablePlayers = players.filter(player => player[playerActiveIndex])
-
-            players = players.map(player => setPlayersPlayed(player, availablePlayers))
-            setCaptains()
             let courtsAvailable = parseInt(document.getElementById("courtsAvailable").value, 10)
             if (!Number.isFinite(courtsAvailable)) courtsAvailable = 4
             courtsAvailable = Math.min(8, Math.max(1, courtsAvailable))
@@ -1419,7 +2053,18 @@
                 return
             }
 
+            createLastRoundSnapshot()
+            collectCourtScores()
+            let s = [...Array(32)].map((_, i) => document.getElementById("player" + (i + 1)).innerHTML = '')
+            clearCourtScoreControls()
+            let courtHeaders = document.querySelectorAll('.courtRow')
+            courtHeaders.forEach((header, index) => header.textContent = `Court ${index + 1}`)
+
+            players = players.map(player => setPlayersPlayed(player, availablePlayers))
+            setCaptains()
+
             totalGamesPlayed += 1
+            persistSession()
             const roundMode = totalGamesPlayed % 2 === 0 ? 'sameGender' : 'mixed'
             const roundModeLabel = document.getElementById('roundMatchMode')
             if (roundModeLabel) {
@@ -1540,7 +2185,8 @@
                             ? (currentGrades.reduce((sum, value) => sum + value, 0) + grade) / (currentGrades.length + 1)
                             : grade
                         const repeatCost = getCourtRepeatCost([...courts[court], player[playerNameIndex]])
-                        const score = Math.abs(projectedAverage - averageGrade) * 10 + repeatCost * 100
+                        const score = Math.abs(projectedAverage - averageGrade) * matchmakerWeights.gradeBalance +
+                            repeatCost * matchmakerWeights.repeatPartner
                         if (score < selectedScore) {
                             selectedScore = score
                             selectedIndex = index
@@ -1613,7 +2259,7 @@
                     current_court += 1
                 }
                 courts[current_court].push(player)
-                document.getElementById("player" + (index + matchStartCount)).innerHTML = `<h3>${player}</h3>`
+                setPlayerSlotName("player" + (index + matchStartCount), player)
             })
             for (let courtIndex = 0; courtIndex < courts.length; courtIndex++) {
                 if (courts[courtIndex].length === 4) {
@@ -1684,7 +2330,7 @@
                     current_court += 1
                 }
                 courts[current_court].push(player)
-                document.getElementById("player" + (index + matchStartCount)).innerHTML = `<h3>${player}</h3>`
+                setPlayerSlotName("player" + (index + matchStartCount), player)
             })
             for (let courtIndex = 0; courtIndex < courts.length; courtIndex++) {
                 if (courts[courtIndex].length === 4) {
@@ -1820,9 +2466,9 @@
               const safeTeams = escapeHtml((player[playerTeamsIndex] || []).join(', '))
                 if (player[playerActiveIndex]) {
                     playerCount += 1
-                    playerRowsAttending += `<tr><td><button class="hover" style="background-color: #eb6f6f80; width: 100%" onclick="toggleAttending(${index})">Remove</button></td><td>${safeName}</td><td><button style="margin-right: 10px; border: 1px solid lightgrey; padding: 5px 10px; box-shadow: 3px 3px 3px lightgrey; background-color: white; height: 30px;" onclick="decrementPlayCount(${index})">-</button>${player[playerGamesPlayedIndex]}<button style="margin-left: 10px; border: 1px solid lightgrey; padding: 5px 10px; box-shadow: 3px 3px 3px lightgrey; background-color: white; height: 30px;" onclick="incrementPlayCount(${index})">+</button></td><td><button style="margin-right: 10px; border: 1px solid lightgrey; padding: 5px 10px; box-shadow: 3px 3px 3px lightgrey; background-color: white; height: 30px;" onclick="decrementGrade(${index})">-</button>${player[PlayerGradeIndex]}<button style="margin-left: 10px; border: 1px solid lightgrey; padding: 5px 10px; box-shadow: 3px 3px 3px lightgrey; background-color: white; height: 30px;" onclick="incrementGrade(${index})">+</button></td><td><select class="form-select form-select-sm" onchange="setPlayerGender(${index},this.value)">${genderOptions}</select></td><td><input class="form-control form-control-sm" value="${safeTeams}" onchange="setPlayerTeams(${index},this.value)" placeholder="Teams"></td><td>${escapeHtml(player[playerPlayingStatusIndex])}</td><td><select class="form-select form-select-sm" onchange="setPlayerPaid(${index},this.value)">${paidOptions}</select></td><td><select class="form-select form-select-sm" onchange="setPlayerMember(${index},this.value)">${memberOptions}</select></td></tr>`
+                    playerRowsAttending += `<tr><td><button class="hover" style="background-color: #eb6f6f80; width: 100%" onclick="toggleAttending(${index})">Remove</button></td><td>${safeName}</td><td><button style="margin-right: 10px; border: 1px solid lightgrey; padding: 5px 10px; box-shadow: 3px 3px 3px lightgrey; background-color: white; height: 30px;" onclick="decrementPlayCount(${index})">-</button>${player[playerGamesPlayedIndex]}<button style="margin-left: 10px; border: 1px solid lightgrey; padding: 5px 10px; box-shadow: 3px 3px 3px lightgrey; background-color: white; height: 30px;" onclick="incrementPlayCount(${index})">+</button></td><td><button style="margin-right: 10px; border: 1px solid lightgrey; padding: 5px 10px; box-shadow: 3px 3px 3px lightgrey; background-color: white; height: 30px;" onclick="decrementGrade(${index})">-</button>${player[PlayerGradeIndex]}<button style="margin-left: 10px; border: 1px solid lightgrey; padding: 5px 10px; box-shadow: 3px 3px 3px lightgrey; background-color: white; height: 30px;" onclick="incrementGrade(${index})">+</button></td><td><select class="form-select form-select-sm" onchange="setPlayerGender(${index},this.value)">${genderOptions}</select></td><td><span class="d-block mb-1">${safeTeams || '<span class="text-muted">None</span>'}</span><button type="button" class="btn btn-sm btn-outline-secondary" onclick="openPlayerTeamsModal(${index})">Manage</button></td><td>${escapeHtml(player[playerPlayingStatusIndex])}</td><td><select class="form-select form-select-sm" onchange="setPlayerPaid(${index},this.value)">${paidOptions}</select></td><td><select class="form-select form-select-sm" onchange="setPlayerMember(${index},this.value)">${memberOptions}</select></td></tr>`
                 } else {
-                    playerRows += `<tr><td><button class="hover" style="background-color: #5db35d80; width: 100%" onclick="toggleAttending(${index})">Add</button></td><td>${safeName}</td><td>${player[playerGamesPlayedIndex]}</td><td>${player[PlayerGradeIndex]}</td><td><select class="form-select form-select-sm" onchange="setPlayerGender(${index},this.value)">${genderOptions}</select></td><td><input class="form-control form-control-sm" value="${safeTeams}" onchange="setPlayerTeams(${index},this.value)" placeholder="Teams"></td><td>${escapeHtml(player[playerPlayingStatusIndex])}</td><td><select class="form-select form-select-sm" onchange="setPlayerPaid(${index},this.value)">${paidOptions}</select></td><td><select class="form-select form-select-sm" onchange="setPlayerMember(${index},this.value)">${memberOptions}</select></td></tr>`
+                    playerRows += `<tr><td><button class="hover" style="background-color: #5db35d80; width: 100%" onclick="toggleAttending(${index})">Add</button></td><td>${safeName}</td><td>${player[playerGamesPlayedIndex]}</td><td>${player[PlayerGradeIndex]}</td><td><select class="form-select form-select-sm" onchange="setPlayerGender(${index},this.value)">${genderOptions}</select></td><td><span class="d-block mb-1">${safeTeams || '<span class="text-muted">None</span>'}</span><button type="button" class="btn btn-sm btn-outline-secondary" onclick="openPlayerTeamsModal(${index})">Manage</button></td><td>${escapeHtml(player[playerPlayingStatusIndex])}</td><td><select class="form-select form-select-sm" onchange="setPlayerPaid(${index},this.value)">${paidOptions}</select></td><td><select class="form-select form-select-sm" onchange="setPlayerMember(${index},this.value)">${memberOptions}</select></td></tr>`
                 }
             })
 
@@ -1879,13 +2525,106 @@
 
         function parseTeams(value) {
             if (typeof value !== 'string') return []
-            return [...new Set(value.split(',').map(team => team.trim()).filter(Boolean))]
+            const teams = [...new Set(value.split(',').map(team => team.trim()).filter(Boolean))]
+            teams.forEach(team => {
+                if (!knownTeams.includes(team)) knownTeams.push(team)
+            })
+            if (teams.length) persistKnownTeams()
+            return teams
         }
 
         function setPlayerTeams(index, value) {
             players[index][playerTeamsIndex] = parseTeams(value)
             if (!players[index][playerTeamGamesIndex]) players[index][playerTeamGamesIndex] = {}
             setTable()
+        }
+
+        function renderRegisteredTeams() {
+            const list = document.getElementById('registeredTeamList')
+            if (!list) return
+            if (!knownTeams.length) {
+                list.innerHTML = '<p class="text-muted mb-0">No registered teams yet.</p>'
+                return
+            }
+            list.innerHTML = knownTeams.map(team => `
+                <div class="d-flex align-items-center justify-content-between border rounded px-2 py-1 mb-2">
+                    <span>${escapeHtml(team)}</span>
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeRegisteredTeamAtIndex(${knownTeams.indexOf(team)})">Remove</button>
+                </div>
+            `).join('')
+        }
+
+        function addRegisteredTeam() {
+            const input = document.getElementById('newRegisteredTeam')
+            const team = input ? input.value.trim() : ''
+            if (!team) return
+            if (!knownTeams.some(existing => existing.toLowerCase() === team.toLowerCase())) {
+                knownTeams.push(team)
+                persistKnownTeams()
+            } else {
+                const existing = knownTeams.find(item => item.toLowerCase() === team.toLowerCase())
+                if (existing) knownTeams = knownTeams.map(item => item === existing ? existing : item)
+                persistKnownTeams()
+            }
+            input.value = ''
+        }
+
+        function removeRegisteredTeamAtIndex(index) {
+            const teamName = knownTeams[index]
+            if (!teamName) return
+            knownTeams = knownTeams.filter(team => team !== teamName)
+            players = players.map(player => {
+                if (Array.isArray(player[playerTeamsIndex])) {
+                    player[playerTeamsIndex] = player[playerTeamsIndex].filter(team => team !== teamName)
+                }
+                if (player[playerTeamGamesIndex]) delete player[playerTeamGamesIndex][teamName]
+                return player
+            })
+            persistKnownTeams()
+            persistPlayers()
+            setTable()
+        }
+
+        function openPlayerTeamsModal(index) {
+            editingTeamsPlayerIndex = index
+            const player = players[index]
+            if (!player) return
+            const selectedTeams = getTeamNames(player)
+            document.getElementById('playerTeamsModalLabel').textContent = `Teams for ${player[playerNameIndex]}`
+            document.getElementById('additionalPlayerTeam').value = ''
+            const options = document.getElementById('playerTeamOptions')
+            if (!knownTeams.length) {
+                options.innerHTML = '<p class="text-muted mb-0">No registered teams yet.</p>'
+            } else {
+                options.innerHTML = knownTeams.map(team => `
+                    <div class="form-check">
+                        <input class="form-check-input player-team-checkbox" type="checkbox" value="${escapeHtml(team)}" id="teamOption-${knownTeams.indexOf(team)}"${selectedTeams.includes(team) ? ' checked' : ''}>
+                        <label class="form-check-label" for="teamOption-${knownTeams.indexOf(team)}">${escapeHtml(team)}</label>
+                    </div>
+                `).join('')
+            }
+            if (window.bootstrap && window.bootstrap.Modal) {
+                window.bootstrap.Modal.getOrCreateInstance(document.getElementById('playerTeamsModal')).show()
+            }
+        }
+
+        function savePlayerTeams() {
+            if (editingTeamsPlayerIndex === null) return
+            const selectedTeams = Array.from(document.querySelectorAll('.player-team-checkbox:checked'))
+                .map(input => input.value)
+            const additionalTeam = document.getElementById('additionalPlayerTeam').value.trim()
+            if (additionalTeam) selectedTeams.push(additionalTeam)
+            players[editingTeamsPlayerIndex][playerTeamsIndex] = parseTeams(selectedTeams.join(', '))
+            if (!players[editingTeamsPlayerIndex][playerTeamGamesIndex]) {
+                players[editingTeamsPlayerIndex][playerTeamGamesIndex] = {}
+            }
+            persistPlayers()
+            setTable()
+            editingTeamsPlayerIndex = null
+            if (window.bootstrap && window.bootstrap.Modal) {
+                const modal = window.bootstrap.Modal.getInstance(document.getElementById('playerTeamsModal'))
+                if (modal) modal.hide()
+            }
         }
 
         function setPlayerPaid(index, value) {
@@ -1995,7 +2734,7 @@
                     : 0
                 return player
             })
-            persistPlayers()
+            persistSession()
             setTable()
             if (!silent) alert(`Score saved for Court ${courtNumber}.`)
         }
@@ -2081,7 +2820,8 @@
             collectCourtScores()
             const rows = getSessionReportRows()
             const escapeCsv = value => {
-                const text = String(value)
+                let text = String(value)
+                if (/^\s*[=+\-@\t\r]/.test(text)) text = `'${text}`
                 return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
             }
             const csvRows = [
@@ -2251,7 +2991,19 @@
             if (!fileInput.files || !fileInput.files[0]) return
             const reader = new FileReader()
             reader.onload = () => {
+                if (players.length && !confirm('Importing a CSV replaces the current roster and resets the session. Continue?')) {
+                    fileInput.value = ''
+                    return
+                }
                 players = []
+                totalGamesPlayed = 0
+                sessionMatches = []
+                captained = {}
+                gradedPools = []
+                resetPools = []
+                gradedGamesCount = 0
+                playersChanged = false
+                resetCourtDisplay()
                 const rows = String(reader.result).replace(/^\uFEFF/, '').split(/\r?\n/)
                 rows.forEach((row, rowIndex) => {
                     if (!row.trim()) return
@@ -2291,7 +3043,10 @@
                         {}
                     ])
                 })
+                syncKnownTeams()
+                persistKnownTeams()
                 setTable()
+                persistSession()
             }
             reader.readAsText(fileInput.files[0])
         }
@@ -2307,7 +3062,8 @@
 
         function arrayToCsv(){
           const escapeCsv = value => {
-            const text = String(value)
+            let text = String(value)
+            if (/^\s*[=+\-@\t\r]/.test(text)) text = `'${text}`
             return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
           }
           const rows = [
